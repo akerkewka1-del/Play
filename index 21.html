@@ -1,0 +1,140 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Математика 8</title>
+<link href="https://fonts.googleapis.com/css2?family=Nunito:wght@500;800&display=swap" rel="stylesheet">
+<style>
+:root{--ink:#1d2a6d;--blue:#3454d1;--sun:#ffc93c;--coral:#ff6b6b;--mint:#1fb58f;--paper:#f7f9ff}
+*{box-sizing:border-box;margin:0}
+body{font:500 18px Nunito,system-ui,sans-serif;color:var(--ink);background:var(--paper) linear-gradient(#dde4fa 1px,transparent 1px) 0 0/28px 28px;background-image:linear-gradient(#dde4fa 1px,transparent 1px),linear-gradient(90deg,#dde4fa 1px,transparent 1px);min-height:100vh;padding:16px}
+main{max-width:760px;margin:auto;text-align:center}
+nav{display:flex;justify-content:space-between;max-width:760px;margin:0 auto 20px}
+h1{font-size:2.2rem;margin:20px 0}
+h2{margin:14px 0;font-size:1.5rem}
+button,input{font:800 1rem Nunito,system-ui,sans-serif;color:var(--ink);border:2px solid var(--ink);border-radius:14px;padding:12px 18px;background:#fff}
+button{cursor:pointer;box-shadow:0 4px 0 var(--ink);transition:transform .2s}
+button:hover{transform:translateY(-3px)}
+button:active{transform:translateY(3px);box-shadow:none}
+input{width:100%;max-width:320px;margin:6px}
+input[type=range]{border:0;accent-color:var(--blue)}
+.row{display:flex;flex-wrap:wrap;gap:12px;justify-content:center;margin:16px 0}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:14px}
+.grid button{padding:20px}
+.grid b{display:block;font-size:2rem}
+.pop{animation:pop .5s cubic-bezier(.2,1.5,.4,1) both}
+@keyframes pop{from{opacity:0;transform:scale(.6)}}
+.q{background:#fff;border:2px solid var(--ink);border-radius:18px;padding:24px;font-size:1.4rem;font-weight:800;white-space:pre-line}
+.balloon button{border-radius:50%;width:120px;height:130px;background:var(--sun);animation:float 2.4s ease-in-out infinite alternate}
+.balloon button:nth-child(even){background:#a9d8ff;animation-delay:-1.2s}
+@keyframes float{to{translate:0 -16px}}
+.door button{width:130px;height:160px;border-radius:65px 65px 6px 6px;background:#ffd9a8}
+button.ok,.q.ok{background:var(--mint)!important;animation:pop .4s}
+button.no,.q.no{background:var(--coral)!important;animation:shake .4s}
+button.sel{background:var(--blue);color:#fff}
+@keyframes shake{25%{translate:-10px}75%{translate:10px}}
+.done{visibility:hidden}
+i.c{position:fixed;top:-12px;width:10px;height:16px;animation:fall 2s ease-in forwards}
+@keyframes fall{to{translate:0 105vh;rotate:720deg}}
+table{width:100%;background:#fff;border-collapse:collapse;font-size:.9rem}
+td,th{border:1px solid #b9c4ee;padding:8px}
+@media(prefers-reduced-motion:reduce){*{animation-duration:.01s!important;animation-iteration-count:1!important}}
+</style>
+</head>
+<body>
+<nav><button id="home">⌂</button><button id="lang">Қазақша</button></nav>
+<main id="app"></main>
+<script>
+let K=0,role,user='',view=login,S;
+const $=s=>document.querySelector(s),t=(r,k)=>K?k:r;
+const R=(a,b)=>a+Math.floor(Math.random()*(b-a+1));
+const mix=a=>a.map(v=>[Math.random(),v]).sort((x,y)=>x[0]-y[0]).map(v=>v[1]);
+const esc=s=>String(s).replace(/[&<>"]/g,c=>'&#'+c.charCodeAt(0)+';');
+const load=()=>{try{return JSON.parse(localStorage.m8)||[]}catch(e){return[]}};
+const save=d=>{try{localStorage.m8=JSON.stringify(d)}catch(e){}};
+const sg=n=>n<0?' − '+-n:' + '+n;
+const quad=(a,p,q)=>{let b=-a*(p+q),c=a*p*q,s=(a>1?a:'')+'x²';if(b)s+=(b<0?' − ':' + ')+(Math.abs(b)>1?Math.abs(b):'')+'x';if(c)s+=sg(c);return s+' = 0'};
+const opts=(a,list)=>{let s=new Set([String(a)]);list.forEach(x=>s.size<4&&s.add(String(x)));for(let i=1;s.size<4;i++)s.add(String(+a+i));return mix([...s])};
+const pick=(q,a,list,cls='')=>({m:'pick',q,a:String(a),o:opts(a,list),cls});
+const num=(q,a)=>({m:'num',q,a});
+
+const G=[
+['🎈',['Шары корней','Түбір шарлары'],l=>{let a=R(2,[10,12,9][l]),b=R(2,9);
+ if(l<2){let q=l?`√${a*a} + √${b*b}`:`√${a*a}`,r=l?a+b:a;return pick([q,q],r,[r+1,r-1,r+2],'balloon')}
+ let m=[2,3,5,7][R(0,3)],q=`√${a*a*m}`;return pick([q,q],`${a}√${m}`,[`${m}√${a}`,`${a+1}√${m}`,`${a+2}√${m}`,`${a}√${m+1}`],'balloon')}],
+['🚀',['Ракета уравнений','Теңдеу зымыраны'],l=>{let p=R(l>1?-8:1,8),q=l?R(l>1?-8:1,8):-p,a=l>1?R(2,3):1,e=quad(a,p,q);
+ return num([e+'\nБольший корень?',e+'\nҮлкен түбірі?'],Math.max(p,q))}],
+['🔑',['Ключи Виета','Виет кілттері'],l=>{let n=[6,9,14][l],p=R(l?-n:1,n),q;do q=R(l?-n:1,n);while(q==p);
+ let o=new Set([p,q]);while(o.size<6)o.add(R(l?-n:1,n+1));let e=quad(1,p,q);
+ return{m:'multi',q:[e+'\nВыбери два корня',e+'\nЕкі түбірді таңда'],a:[p,q],o:mix([...o])}}],
+['📐',['Пифагор','Пифагор'],l=>{let[a,b,c]=[[3,4,5],[5,12,13],[8,15,17],[7,24,25]][R(0,l?3:1)],k=R(1,l+1);a*=k;b*=k;c*=k;
+ if(!l)return num([`Катеты ${a} и ${b}. Гипотенуза?`,`Катеттері ${a} және ${b}. Гипотенузасы?`],c);
+ if(l<2)return num([`Гипотенуза ${c}, катет ${a}. Другой катет?`,`Гипотенузасы ${c}, катеті ${a}. Екінші катеті?`],b);
+ return num([`Диагонали ромба ${2*a} и ${2*b}. Сторона?`,`Ромб диагональдары ${2*a} және ${2*b}. Қабырғасы?`],c)}],
+['⚖️',['Верно или нет','Дұрыс па, бұрыс па'],l=>{let x=R(l?-6:1,9),a=l?R(-4,-2):R(2,4),b=R(-5,5),c=a*R(l?-6:1,9)+b,e=`${a}x${sg(b)} > ${c}`,ok=a*x+b>c;
+ if(l>1){c=R(5,40);e=`x² < ${c}`;ok=x*x<c}
+ return{m:'tf',q:[`x = ${x} — решение неравенства\n${e} ?`,`x = ${x} саны\n${e} теңсіздігінің шешімі ме?`],a:ok?1:0}}],
+['🏡',['Площади','Аудандар'],l=>{let a=R(3,12),b=R(3,12),h=2*R(2,6);
+ if(!l)return pick([`Параллелограмм: сторона ${a}, высота ${h}. Площадь?`,`Параллелограмм: қабырғасы ${a}, биіктігі ${h}. Ауданы?`],a*h,[a*h/2,a+h,2*(a+h)]);
+ if(l<2)return pick([`Треугольник: основание ${a}, высота ${h}. Площадь?`,`Үшбұрыш: табаны ${a}, биіктігі ${h}. Ауданы?`],a*h/2,[a*h,a+h,a*h/2+h]);
+ return pick([`Трапеция: основания ${a} и ${b}, высота ${h}. Площадь?`,`Трапеция: табандары ${a} және ${b}, биіктігі ${h}. Ауданы?`],(a+b)*h/2,[(a+b)*h,a*b*h/2,a+b+h])}],
+['🧩',['Пары степеней','Дәреже жұптары'],l=>{let all=[[['2³',8],['3²',9],['5²',25],['2⁵',32],['4³',64],['10²',100]],
+ [['2⁻¹','1/2'],['3⁻²','1/9'],['2⁻³','1/8'],['5⁻¹','1/5'],['10⁻²','1/100'],['4⁻²','1/16']],
+ [['3,2·10³',3200],['3,2·10⁻²','0,032'],['3,2·10²',320],['3,2·10⁻¹','0,32'],['3,2·10⁴',32000],['3,2·10⁻³','0,0032']]][l];
+ return{m:'match',q:['Найди пары','Жұбын тап'],p:mix(all).slice(0,4)}}],
+['🪜',['Лестница чисел','Сандар баспалдағы'],l=>{let s=new Map();while(s.size<4){let n=R(2,[30,7,9][l]),k=R(2,4);
+ if(!l){let w=Math.random()<.5&&n<6;s.set(w?n*n:n,w?String(n):'√'+n)}else{let neg=l>1&&Math.random()<.5,v=k*k*n;s.set(neg?-v:v,(neg?'−':'')+k+'√'+n)}}
+ let e=[...s].sort((x,y)=>x[0]-y[0]).map(x=>x[1]);return{m:'multi',ord:1,q:['Нажимай от меньшего к большему','Кішісінен үлкеніне қарай бас'],a:e,o:mix(e)}}],
+['🚪',['Двери тригонометрии','Тригонометрия есіктері'],l=>{
+ if(l>1){let[q,a]=[['sin 30°','1/2'],['cos 60°','1/2'],['tg 45°','1'],['sin 60°','√3/2'],['cos 45°','√2/2'],['tg 60°','√3']][R(0,5)];return{m:'pick',q:[q,q],a,o:opts(a,mix(['1/2','1','√3/2','√2/2','√3'])),cls:'door'}}
+ let[a,b,c]=[[3,4,5],[5,12,13],[8,15,17]][R(0,2)],f=['sin','cos','tg'][R(0,l?2:1)],r={sin:`${a}/${c}`,cos:`${b}/${c}`,tg:`${a}/${b}`};
+ return pick([`Катет против угла A = ${a}, прилежащий = ${b}, гипотенуза = ${c}.\n${f} A = ?`,`A бұрышына қарсы катет = ${a}, іргелес катет = ${b}, гипотенуза = ${c}.\n${f} A = ?`],r[f],[`${a}/${c}`,`${b}/${c}`,`${a}/${b}`,`${b}/${a}`],'door')}],
+['🎯',['Меткая статистика','Дәл статистика'],l=>{let m=R(5,15),d=R(1,4),a,q;
+ if(!l){a=[m-d,m,m+d];q=['Среднее арифметическое','Арифметикалық орта']}
+ else if(l<2){a=[m-d-1,m-d,m,m+1,m+d+2];q=['Медиана','Медиана']}
+ else{a=[m-d,m,m+d,m+d+R(1,3)];q=['Размах','Құлаш'];m=a[3]-a[0]}
+ let s=mix(a).join('; ');return{m:'slide',q:[q[0]+':\n'+s,q[1]+':\n'+s],a:m}}]];
+
+function show(h){$('#app').innerHTML=h;$('#lang').textContent=K?'Русский':'Қазақша';document.documentElement.lang=K?'kk':'ru'}
+function btn(box,text,fn,cls){let b=document.createElement('button');b.textContent=text;b.className=cls||'pop';b.onclick=()=>fn(b);$(box).append(b);return b}
+function login(){view=login;role=null;show(`<h1 class="pop">${t('Математика 8 класс','Математика 8-сынып')}</h1><h2>${t('Кто вы?','Сіз кімсіз?')}</h2><div class="grid" id="r"></div>`);
+ btn('#r','🧑‍🏫 '+t('Учитель','Мұғалім'),teacher);btn('#r','🎒 '+t('Ученик(-ца)','Оқушы'),student)}
+function student(){view=student;show(`<h2>${t('Как тебя зовут?','Атың кім?')}</h2><input id="n" maxlength="40" placeholder="${t('Имя и класс, например: Алия, 8А','Аты-жөні мен сыныбы: Әлия, 8А')}"><div class="row" id="r"></div>`);
+ btn('#r',t('Начать','Бастау'),()=>{user=$('#n').value.trim();if(user){role='s';menu()}else $('#n').focus()})}
+function teacher(){view=teacher;role='t';let d=load();
+ show(`<h2>${t('Кабинет учителя','Мұғалім кабинеті')}</h2><p>${t('Результаты с этого устройства','Осы құрылғыдағы нәтижелер')}</p><div class="row" id="r"></div>`+(d.length?`<table><tr><th>${t('Ученик','Оқушы')}</th><th>${t('Игра','Ойын')}</th><th>${t('Уровень','Деңгей')}</th><th>${t('Баллы','Ұпай')}</th></tr>${d.slice().reverse().map(x=>`<tr><td>${esc(x.u)}</td><td>${G[x.g][1][K]}</td><td>${x.l+1}</td><td>${x.s}/${x.n}</td></tr>`).join('')}</table>`:`<p>${t('Пока пусто. Пусть ученики сыграют на этом устройстве.','Әзірге бос. Оқушылар осы құрылғыда ойнасын.')}</p>`));
+ btn('#r',t('Посмотреть игры','Ойындарды көру'),menu);
+ if(d.length){let sure=0;btn('#r',t('Очистить','Тазалау'),b=>{if(sure++){save([]);teacher()}else b.textContent=t('Точно удалить? Нажмите ещё раз','Өшіру керек пе? Тағы басыңыз')})}}
+function menu(){view=menu;S=null;let d=load();show(`<h2>${role=='s'?esc(user)+', ':''}${t('выбери игру','ойынды таңда')}</h2><div class="grid" id="g"></div>`);
+ G.forEach((g,i)=>{let done=new Set(d.filter(x=>x.u==user&&x.g==i).map(x=>x.l)).size,b=btn('#g','',()=>levels(i));b.innerHTML=`<b>${g[0]}</b>${g[1][K]}<br><small>${'★'.repeat(done)+'☆'.repeat(3-done)}</small>`;b.style.animationDelay=i*50+'ms'})}
+function levels(i){view=()=>levels(i);S=null;show(`<h2>${G[i][0]} ${G[i][1][K]}</h2><div class="row" id="r"></div><div class="row" id="b"></div>`);
+ [['Лёгкий','Жеңіл'],['Средний','Орташа'],['Сложный','Қиын']].forEach((n,l)=>btn('#r',n[K],()=>start(i,l)));btn('#b',t('← Все игры','← Барлық ойын'),menu)}
+function start(i,l){let n=i==6?2:5;S={i,l,n,k:0,bad:0,q:G[i][2](l)};view=play;play()}
+function play(){let s=S,q=s.q,miss=0,lock=s.lock=0;
+ show(`<p>${G[s.i][1][K]}: ${s.k+1}/${s.n}</p><div class="q pop" id="q">${q.q[K]}</div><div class="row ${q.cls||''}" id="a"></div><div class="row" id="b"></div>`);
+ const end=ok=>{if(lock)return;lock=s.lock=1;if(!ok||miss)s.bad++;$('#q').classList.add(ok?'ok':'no');
+  if(!ok){let a=q.m=='tf'?(q.a?t('Да','Иә'):t('Нет','Жоқ')):Array.isArray(q.a)?q.a.join(q.ord?' < ':'; '):q.a;$('#q').textContent+='\n'+t('Ответ: ','Жауабы: ')+a}
+  setTimeout(()=>{if(S!==s||view!==play)return;if(++s.k<s.n){s.q=G[s.i][2](s.l);play()}else finish()},ok?800:2200)};
+ const hit=(b,ok)=>{if(lock)return;b.className=ok?'ok':'no';end(ok)};
+ if(q.m=='pick')q.o.forEach(v=>btn('#a',v,b=>hit(b,v==q.a)));
+ if(q.m=='tf')[[t('Да','Иә'),1],[t('Нет','Жоқ'),0]].forEach(([x,v])=>btn('#a',x,b=>hit(b,v==q.a)));
+ if(q.m=='num'){$('#a').innerHTML='<input id="v" type="number" inputmode="numeric">';let go=()=>{let v=$('#v').value;if(v!=='')end(+v==q.a)};btn('#b',t('Проверить','Тексеру'),go);$('#v').onkeydown=e=>e.key=='Enter'&&go()}
+ if(q.m=='slide'){$('#a').innerHTML='<h2 id="o">0</h2><input id="v" type="range" min="0" max="25" value="0">';$('#v').oninput=e=>$('#o').textContent=e.target.value;btn('#b',t('Проверить','Тексеру'),()=>end(+$('#v').value==q.a))}
+ if(q.m=='multi'){let got=[];q.o.forEach(v=>btn('#a',v,b=>{if(lock||b.className=='sel')return;
+   let ok=q.ord?v===q.a[got.length]:q.a.includes(v);if(!ok){miss=1;b.className='no';setTimeout(()=>b.className='',500);return}
+   b.className='sel';got.push(v);if(got.length==q.a.length)end(1)}))}
+ if(q.m=='match'){let first,left=4;mix(q.p.flatMap((p,j)=>[[p[0],j],[p[1],j]])).forEach(([v,j])=>btn('#a',v,b=>{if(lock||b===first?.b)return;
+   if(!first){first={b,j};b.className='sel';return}
+   if(first.j==j){first.b.className=b.className='done';if(!--left)end(1)}else{miss=1;first.b.className='';b.className='no';setTimeout(()=>b.className='',500)}first=null}))}}
+function finish(){let s=S,sc=s.n-s.bad;view=()=>result(s,sc);
+ if(role=='s'){let d=load();d.push({u:user,g:s.i,l:s.l,s:sc,n:s.n});save(d)}
+ result(s,sc);for(let k=0;k<60;k++){let c=document.createElement('i');c.className='c';c.style.cssText=`left:${R(0,98)}vw;background:${['#ffc93c','#ff6b6b','#1fb58f','#3454d1'][k%4]};animation-delay:${R(0,600)}ms`;document.body.append(c);setTimeout(()=>c.remove(),3000)}}
+function result(s,sc){let r=sc/s.n,st=r==1?3:r>=.6?2:r>0?1:0;show(`<h1 class="pop">${'★'.repeat(st)+'☆'.repeat(3-st)}</h1><h2>${t('Результат','Нәтиже')}: ${sc}/${s.n}</h2><div class="row" id="r"></div>`);
+ btn('#r',t('Ещё раз','Қайтадан'),()=>start(s.i,s.l));if(s.l<2)btn('#r',t('Следующий уровень','Келесі деңгей'),()=>start(s.i,s.l+1));btn('#r',t('Все игры','Барлық ойын'),menu)}
+$('#lang').onclick=()=>{if(view===play&&S.lock)return;K=1-K;view()};
+$('#home').onclick=()=>{S=null;role=='s'&&view!==menu?menu():role=='t'&&view!==teacher?teacher():login()};
+login();
+</script>
+</body>
+</html>
